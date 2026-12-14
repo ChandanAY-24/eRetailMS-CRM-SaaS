@@ -9,6 +9,16 @@ import { PortalViews } from './components/PortalViews';
 import { PublicLanding } from './components/PublicLanding';
 import { ROLE_AVATAR_MAP, RoleAvatar } from './components/RoleAvatar';
 import {
+  persistLeaveDecision,
+  persistNewStaff,
+  persistNewTicket,
+  persistPoDecision,
+  persistSopPatch,
+  persistStaffPatch,
+  persistTicketPatch,
+  seedAndBootstrapTenant,
+} from './lib/apiClient';
+import {
   INITIAL_ANOMALIES,
   INITIAL_CASHIER_SHIFTS,
   INITIAL_FABRIC_RECS,
@@ -62,6 +72,41 @@ export function App() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [wsPalette, setWsPalette] = useState<'tangerine' | 'obsidian' | 'emerald' | 'cobalt'>('tangerine');
+  const [dbMode, setDbMode] = useState<'checking' | 'mongodb' | 'mock'>('checking');
+
+  // Hydrate tenant state from MongoDB Atlas API when backend/api is running
+  useEffect(() => {
+    let active = true;
+    seedAndBootstrapTenant(selectedTenantId).then((payload) => {
+      if (!active) return;
+      if (!payload) {
+        setDbMode('mock');
+        return;
+      }
+      setDbMode('mongodb');
+      if (payload.poRecs.length > 0) {
+        setPoRecs((prev) => [...payload.poRecs, ...prev.filter((p) => p.tenantId !== selectedTenantId)]);
+      }
+      if (payload.staffMembers.length > 0) {
+        setStaffMembers((prev) => [...payload.staffMembers, ...prev.filter((s) => s.tenantId !== selectedTenantId)]);
+      }
+      if (payload.leaveRequests.length > 0) {
+        setLeaveRequests((prev) => [...payload.leaveRequests, ...prev.filter((l) => l.tenantId !== selectedTenantId)]);
+      }
+      if (payload.supportTickets.length > 0) {
+        setSupportTickets((prev) => [...payload.supportTickets, ...prev.filter((t) => t.tenantId !== selectedTenantId)]);
+      }
+      if (payload.sopChecklists.length > 0) {
+        setSopChecklists((prev) => [...payload.sopChecklists, ...prev.filter((c) => c.tenantId !== selectedTenantId)]);
+      }
+      if (payload.auditLog.length > 0) {
+        setAuditLog(payload.auditLog);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedTenantId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -117,6 +162,7 @@ export function App() {
     const target = poRecs.find((p) => p.id === id);
     setPoRecs((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
     if (target) appendAudit('M-Buyer', `PO ${target.sku} (${target.moqRoundedQty} pcs)`, status);
+    if (dbMode === 'mongodb') void persistPoDecision(selectedTenantId, id, status);
   };
 
   const handleFabricDecision = (id: string, status: HitlStatus) => {
@@ -204,6 +250,10 @@ export function App() {
               <span>WRITE_WITH_HITL</span>
             </div>
             <p className="mt-1 text-[11px]">Stage A Demo · 17 Portals · 11 ML · 6 RAG</p>
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono-num text-[10px] font-semibold text-zinc-700">
+              <span className={`h-2 w-2 rounded-full ${dbMode === 'mongodb' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span>{dbMode === 'mongodb' ? 'DB: MongoDB Atlas' : dbMode === 'checking' ? 'DB: Connecting…' : 'Mode: Local Mock'}</span>
+            </div>
           </div>
         </aside>
 
@@ -417,6 +467,7 @@ export function App() {
                 onUpdateSopStatus={(sopId, status) => {
                   setSopChecklists((prev) => prev.map((s) => (s.id === sopId ? { ...s, status } : s)));
                   appendAudit('SOP Compliance', `SOP ${sopId} -> ${status}`, 'APPROVED');
+                  if (dbMode === 'mongodb') void persistSopPatch(selectedTenantId, sopId, { status });
                 }}
                 verticalBatches={verticalBatches}
                 onQuarantineBatch={(id) => {
@@ -430,18 +481,19 @@ export function App() {
                 supportTickets={supportTickets}
                 onCreateTicket={(t) => {
                   const id = `TKT-${Math.floor(4100 + Math.random() * 800)}`;
-                  setSupportTickets((prev) => [
-                    { ...t, id, tenantId: selectedTenantId, status: 'OPEN', slaMinutesLeft: t.priority === 'P1' ? 30 : 120 },
-                    ...prev,
-                  ]);
+                  const newTicket = { ...t, id, tenantId: selectedTenantId, status: 'OPEN' as const, slaMinutesLeft: t.priority === 'P1' ? 30 : 120 };
+                  setSupportTickets((prev) => [newTicket, ...prev]);
+                  if (dbMode === 'mongodb') void persistNewTicket(selectedTenantId, newTicket);
                 }}
                 onResolveTicket={(id) => {
                   setSupportTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status: 'RESOLVED', csat: 5 } : t)));
                   appendAudit('Support SLA', `Resolved ${id}`, 'APPROVED');
+                  if (dbMode === 'mongodb') void persistTicketPatch(selectedTenantId, id, { status: 'RESOLVED', csat: 5 });
                 }}
                 onEscalateTicket={(id) => {
                   setSupportTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status: 'ESCALATED' } : t)));
                   appendAudit('Support SLA', `Escalated ${id}`, 'HELD');
+                  if (dbMode === 'mongodb') void persistTicketPatch(selectedTenantId, id, { status: 'ESCALATED' });
                 }}
                 salesOrders={salesOrders}
                 onConvertQuote={(id) => {
@@ -465,12 +517,15 @@ export function App() {
                 onAddStaff={(member) => {
                   const id = `emp-${Date.now()}`;
                   const empCode = `EMP-${Math.floor(400 + Math.random() * 500)}`;
-                  setStaffMembers((prev) => [{ ...member, id, tenantId: selectedTenantId, empCode }, ...prev]);
+                  const created = { ...member, id, tenantId: selectedTenantId, empCode };
+                  setStaffMembers((prev) => [created, ...prev]);
                   appendAudit('Staff & HRMS', `Onboarded ${member.name} (${empCode})`, 'APPROVED');
+                  if (dbMode === 'mongodb') void persistNewStaff(selectedTenantId, created);
                 }}
                 onUpdateStaff={(id, patch, auditMsg) => {
                   setStaffMembers((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
                   if (auditMsg) appendAudit('Staff & HRMS', auditMsg, 'APPROVED');
+                  if (dbMode === 'mongodb') void persistStaffPatch(selectedTenantId, id, patch);
                 }}
                 onLeaveDecision={(id, status) => {
                   const target = leaveRequests.find((l) => l.id === id);
@@ -479,6 +534,7 @@ export function App() {
                     appendAudit('Staff & HRMS', `Leave ${target.staffName} (${target.dates}) -> ${status}`, status === 'APPROVED' ? 'APPROVED' : 'HELD');
                     pushNotification(`Leave ${status}`, `${target.staffName}'s ${target.leaveType} leave (${target.dates}) was ${status.toLowerCase()}.`, 'In-App', 'info');
                   }
+                  if (dbMode === 'mongodb') void persistLeaveDecision(selectedTenantId, id, status);
                 }}
                 onNotify={pushNotification}
               />
