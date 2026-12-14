@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+:root {
+  --role-accent: #18181b;
+  --role-accent-soft: rgba(24, 24, 27, 0.08);
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-muted: #f4f4f5;
+  --border-subtle: rgba(24, 24, 27, 0.10);
+  --primary-accent: #18181b;
+  --text-main: #09090b;
+  --text-muted: #52525b;
+  --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
+  --elevation-2: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-swiss-grid {
+  background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-warm-mesh {
+  background-color: #F8F5F3;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(234, 95, 32, 0.16) 0%, rgba(240, 152, 84, 0.09) 35%, transparent 70%),
+    linear-gradient(to right, rgba(13, 13, 13, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 13, 13, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.bg-orange-band {
+  background: linear-gradient(135deg, #EA5F20 0%, #E92C02 55%, #F09854 100%);
+}
+
+@media (min-width: 1024px) {
+  .bg-thirds-guides {
+    background-image:
+      linear-gradient(to right, transparent calc(33.333% - 1px), rgba(13, 13, 13, 0.05) 33.333%, transparent calc(33.333% + 1px)),
+      linear-gradient(to right, transparent calc(66.666% - 1px), rgba(13, 13, 13, 0.05) 66.666%, transparent calc(66.666% + 1px));
+  }
+}
+
+.card-lift {
+  box-shadow: var(--elevation-1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 180ms ease-out;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--elevation-2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.hero-halo {
+  background: radial-gradient(circle at 50% 50%, rgba(234, 95, 32, 0.24) 0%, rgba(240, 152, 84, 0.12) 45%, transparent 72%);
+  filter: blur(28px);
+}
+
+/* Astryx-inspired CSS Cascade Role-Based Workspace Themes */
+[data-role-group="Governance"] { --role-accent: #18181b; --role-accent-soft: rgba(24, 24, 27, 0.08); }
+[data-role-group="Supply Chain"] { --role-accent: #1d4ed8; --role-accent-soft: rgba(29, 78, 216, 0.08); }
+[data-role-group="Risk & Pay"] { --role-accent: #047857; --role-accent-soft: rgba(4, 120, 87, 0.08); }
+[data-role-group="Store Ops"] { --role-accent: #b45309; --role-accent-soft: rgba(180, 83, 9, 0.09); }
+[data-role-group="Operations"] { --role-accent: #0e7490; --role-accent-soft: rgba(14, 116, 144, 0.08); }
+[data-role-group="Extended"] { --role-accent: #6d28d9; --role-accent-soft: rgba(109, 40, 217, 0.08); }
+[data-role-group="External"] { --role-accent: #7e22ce; --role-accent-soft: rgba(126, 34, 206, 0.08); }
+
+/* Selectable Workspace Color Palettes (Cascade Variables) */
+[data-ws-palette="tangerine"] {
+  --ws-bg: #F8F5F3;
+  --ws-surface: #FFFFFF;
+  --ws-accent: #EA5F20;
+  --ws-accent-hover: #E92C02;
+  --ws-border: rgba(13, 13, 13, 0.10);
+}
+[data-ws-palette="obsidian"] {
+  --ws-bg: #FAFAFA;
+  --ws-surface: #FFFFFF;
+  --ws-accent: #18181B;
+  --ws-accent-hover: #27272A;
+  --ws-border: rgba(24, 24, 27, 0.12);
+}
+[data-ws-palette="emerald"] {
+  --ws-bg: #F4FBF7;
+  --ws-surface: #FFFFFF;
+  --ws-accent: #047857;
+  --ws-accent-hover: #065F46;
+  --ws-border: rgba(4, 120, 87, 0.14);
+}
+[data-ws-palette="cobalt"] {
+  --ws-bg: #F4F7FC;
+  --ws-surface: #FFFFFF;
+  --ws-accent: #1D4ED8;
+  --ws-accent-hover: #1E40AF;
+  --ws-border: rgba(29, 78, 216, 0.14);
+}
+
+@keyframes panelFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel {
+  animation: panelFadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+
+.animate-float {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee-wrap {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeScroll 18s linear infinite;
+}
+
+.marquee-wrap:hover .animate-marquee,
+.marquee-wrap:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+@keyframes barGrow {
+  from { transform: scaleY(0.15); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.animate-bar-grow {
+  transform-origin: bottom;
+  animation: barGrow 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-hero-1 { animation: heroSlideUp 550ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both; }
+.animate-hero-2 { animation: heroSlideUp 600ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+.animate-hero-3 { animation: heroSlideUp 650ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both; }
+
+@keyframes btnShine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+}
+
+.btn-shine:hover::after {
+  animation: btnShine 650ms ease-out;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1), transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+  .animate-float, .animate-marquee, .animate-bar-grow, .animate-hero-1, .animate-hero-2, .animate-hero-3 {
+    animation: none !important;
+  }
+  .reveal-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Dependencies & Build Outputs
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/dist/
+**/build/
+**/coverage/
+*.tsbuildinfo
+.vercel
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/tasks.json
+
+# Project Reference & Internal Documentation (excluded from repo)
+my-reference/
+docs/
+
+# Internal ADLC Framework & Tooling (not part of app deployment)
+.agents/
+.github/
+.venv/
+.pre-commit-config.yaml
+.gitleaksignore
+evals/
+guides/
+logs/
+playbooks/
+project-dashboard/
+scripts/
+task-tracker/
+tests/
+AGENTS.md
+GEMINI.md
+LICENSE-DECISION.md
+MANIFEST.json
+SOURCE-NOTES.md
+activate-ca-agents
+activate-ca-agents.bat
+/package.json
+**/.dashboard-state.json
+**/local-dashboard-logs/
