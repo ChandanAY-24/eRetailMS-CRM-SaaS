@@ -73,7 +73,7 @@ npm run build
 
 ## ▲ Deploy `frontend/` on Vercel
 
-1. Import **`ChandanAY-24/eRetailMS-CRM-ERP-SaaS`** in [Vercel](https://vercel.com/new).
+1. Import **`ChandanAY-24/eretailms-crm-saas`** in [Vercel](https://vercel.com/new).
 2. Set **Root Directory** to `frontend`.
 3. **Framework Preset:** `Vite` (Build Command: `npm run build`, Output Directory: `dist`).
 4. Click **Deploy** — [`frontend/vercel.json`](frontend/vercel.json) handles SPA routing automatically.
